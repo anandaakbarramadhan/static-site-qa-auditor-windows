@@ -1,0 +1,8 @@
+# Pertahankan byte berkas yang diperiksa peluncur.
+MULAI.cmd -text
+PETUNJUK.txt -text
+aplikasi/** -text
+README.md text eol=lf
+LICENSE text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "folder",
+    "stableInput",
+    "limits",
+    "json",
+    "showPaths",
+    "output"
+  ],
+  "properties": {
+    "folder": {
+      "type": "string",
+      "maxLength": 4096,
+      "minLength": 1
+    },
+    "stableInput": {
+      "const": true
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "entries",
+        "depth",
+        "pathBytes",
+        "fileBytes",
+        "totalBytes",
+        "htmlBytes",
+        "pages",
+        "references",
+        "findings",
+        "timeoutMs"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        },
+        "entries": {
+          "const": 2000
+        },
+        "depth": {
+          "const": 16
+        },
+        "pathBytes": {
+          "const": 240
+        },
+        "fileBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "totalBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 134217728
+        },
+        "htmlBytes": {
+          "const": 2097152
+        },
+        "pages": {
+          "const": 200
+        },
+        "references": {
+          "const": 50000
+        },
+        "findings": {
+          "const": 4000
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        }
+      }
+    },
+    "json": {
+      "type": "boolean"
+    },
+    "showPaths": {
+      "type": "boolean"
+    },
+    "output": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}\\.json$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

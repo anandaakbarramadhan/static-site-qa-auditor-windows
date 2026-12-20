@@ -1,0 +1,10 @@
+{
+    "name":  "static-site-qa-auditor",
+    "version":  "0.1.0",
+    "private":  true,
+    "license":  "MIT",
+    "bin":  {
+                "static-site-qa-auditor":  "bin/qa.mjs"
+            },
+    "type":  "module"
+}

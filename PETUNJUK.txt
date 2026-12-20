@@ -1,0 +1,79 @@
+STATIC SITE QA AUDITOR  |  Windows x64  |  v0.1.0  |  RC1
+
+COBA DULU DENGAN MENU 3
+
+Anda bisa mencoba tanpa situs sendiri. Gunakan Windows PowerShell 5.1
+dan Node.js 26.14.0 x64 yang tepercaya. Node.js perlu tersedia di
+komputer. Peluncur mengecek kecocokan berkas node.exe.
+
+1. Klik kanan ZIP, pilih Extract All, lalu pilih folder lokal baru.
+   Buka hasil ekstraksi sampai terlihat MULAI.cmd dan folder aplikasi.
+   Windows bisa menampilkan nama peluncur sebagai MULAI.
+
+2. ZIP RC1 menyertakan dua folder kerja. Jika salah satunya hilang,
+   buat folder yang belum ada sebelum membuka menu.
+
+   laporan                  Sejajar dengan folder aplikasi.
+   aplikasi\masukan\situs   Sejajar dengan folder contoh.
+
+3. Klik dua kali MULAI.cmd sebagai pengguna biasa. Ketik 3 lalu Enter.
+   Tunggu Notepad membuka ringkasan.txt. Periksa dua baris ini.
+
+   Contoh bawaan    |    1 berkas masukan
+   Audit selesai    |    0 temuan    |    Kode keluar 0
+
+Jika cocok, contoh selesai. LOKAL 058 menandai mesin dalam paket ini.
+Buka kembali MULAI.cmd untuk audit berikutnya.
+
+
+PERIKSA SATU SALINAN SITUS
+
+1. Pilih 1. Folder situs akan terbuka. Jika sudah berisi data, gunakan
+   hasil ekstraksi baru untuk menjaga isi lama.
+2. Salin isi hasil build yang boleh diperiksa. Contohnya, salin
+   index.html dan folder assets dari dalam dist ke dalam situs.
+   Pertahankan susunan folder. Hindari proyek sumber, data pelanggan,
+   kata sandi, dokumen pribadi, arsip ZIP, dan tautan berkas.
+3. Setelah penyalinan selesai, kembali ke menu, ketik 2 lalu Enter.
+   Jangan ubah isi folder selama audit.
+4. Baca hasil di Notepad. Untuk melihat hasil tersimpan, buka kembali
+   MULAI.cmd lalu pilih 4. Pilih 0 untuk keluar dari menu.
+
+
+BACA HASIL
+
+Setiap audit yang selesai membuat subfolder di laporan. Cari nama
+yang diawali contoh- atau situs- sesuai pemeriksaan terakhir.
+
+  ringkasan.txt   Jumlah temuan dan rincian hingga 500 temuan.
+  audit.json      Laporan lengkap untuk peninjauan lebih lanjut.
+
+  Kode keluar 0   Periksa juga temuan info atau warning jika ada.
+  Kode keluar 1   Audit selesai. Tinjau temuan serious atau review.
+
+Jika muncul MISSING_ASSET, periksa jalur gambar atau aset pada baris
+yang disebut. Cocokkan juga huruf besar dan kecil pada nama berkas.
+Lihat README.md untuk latihan gambar hilang dan jenis berkas yang
+diterima. Periksa tampilan, klik, formulir, dan tautan luar sendiri.
+
+
+JIKA ADA KENDALA
+
+  Windows memblokir     Berhenti dan periksa sumber paket. Pertahankan
+                        perlindungan perangkat.
+  LOKASI atau TAUTAN    Periksa dua folder kerja dan gunakan folder
+                        lokal biasa yang bebas tautan.
+  NODE_26_14_0_X64      Periksa lokasi dan versi Node.js di README.md.
+                        Jangan menurunkan versi untuk menjalankan RC1.
+  KOSONG / TANPA_HTML   Pastikan ada halaman .html atau .htm di situs.
+  PERIKSA_BAHAN         Periksa lagi jenis dan nama berkas masukan.
+  INTEGRITAS / ISI      Periksa asal paket. Gunakan ekstraksi baru
+                        yang belum diedit. Simpan salinan lama.
+  PERM0002              Node.js mengingatkan tentang izin proses anak.
+                        Gunakan kode tepercaya. Lihat kode keluar.
+
+Jika perlu bantuan, catat nomor menu dan baris STOP APLIKASI setelah
+memastikan tidak ada data pribadi. Simpan laporan dan isi situs di
+komputer Anda. Jangan membagikan berkas atau tangkapan layar pribadi.
+
+Lisensi MIT tersedia di LICENSE.
