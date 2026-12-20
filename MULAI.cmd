@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 rem Static Site QA Auditor. Open with a normal double click.
 set "SSQA_FILE=%~f0"
 cd /d "%SystemRoot%\System32" || goto gagal
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop';try{$f058=[IO.FileInfo]::new($env:SSQA_FILE);if(-not $f058.Exists -or $f058.Length -gt 65536 -or ($f058.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'file'};$t058=[IO.File]::ReadAllText($f058.FullName,[Text.UTF8Encoding]::new($false,$true));$segments058=[regex]::Split($t058,'(?m)^::SSQA_APP\r?\n');if($segments058.Length -ne 2){throw 'header'};$body058=$segments058[1];$buf058=[IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($body058));try{$hash058=(Get-FileHash -InputStream $buf058 -Algorithm SHA256).Hash}finally{$buf058.Dispose()};if($hash058 -ne '9a0f1fc2db82bb56905fe345981cf6ff575a6a022576a7a67e5aab356d282b27'){'STOP APLIKASI | tahap=BERKAS | jenis=ISI | baris=0';return};$tok058=$null;$errors058=$null;$ast058=[System.Management.Automation.Language.Parser]::ParseInput($body058,[ref]$tok058,[ref]$errors058);if($errors058.Count){'STOP APLIKASI | tahap=BERKAS | jenis=SINTAKS | baris='+$errors058[0].Extent.StartLineNumber;return};$run058=$ast058.GetScriptBlock(); & $run058}catch{'STOP APLIKASI | tahap=BERKAS | jenis='+$_.Exception.GetType().Name+' | baris=0'}"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command "$ErrorActionPreference='Stop';try{$f058=[IO.FileInfo]::new($env:SSQA_FILE);if(-not $f058.Exists -or $f058.Length -gt 65536 -or ($f058.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'file'};$t058=[IO.File]::ReadAllText($f058.FullName,[Text.UTF8Encoding]::new($false,$true));$segments058=[regex]::Split($t058,'(?m)^::SSQA_APP\r?\n');if($segments058.Length -ne 2){throw 'header'};$body058=$segments058[1];$buf058=[IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($body058));try{$hash058=(Get-FileHash -InputStream $buf058 -Algorithm SHA256).Hash}finally{$buf058.Dispose()};if($hash058 -ne '8531e404aa9d4ba8a608c84c0e28b478e9f076c5e8e82d7aba379ed2f861f2c2'){'STOP APLIKASI | tahap=BERKAS | jenis=ISI | baris=0';return};$tok058=$null;$errors058=$null;$ast058=[System.Management.Automation.Language.Parser]::ParseInput($body058,[ref]$tok058,[ref]$errors058);if($errors058.Count){'STOP APLIKASI | tahap=BERKAS | jenis=SINTAKS | baris='+$errors058[0].Extent.StartLineNumber;return};$run058=$ast058.GetScriptBlock(); & $run058}catch{'STOP APLIKASI | tahap=BERKAS | jenis='+$_.Exception.GetType().Name+' | baris=0'}"
 if errorlevel 1 goto gagal
 goto selesai
 :gagal
@@ -50,8 +50,21 @@ exit /b 0
     finally { $stream.Dispose() }
     if ((Get-FileDigest $Name) -cne (Get-ByteDigest $Bytes)) { throw 'SIMPAN' }
   }
+  # Optional portable runtime. Keep its folder separate from all audit inputs.
+  function Test-PortableNode {
+    if (![IO.Directory]::Exists($portableDir)) { return $false }
+    Assert-LocalDirectory $portableDir
+    $items=@([IO.Directory]::GetFileSystemEntries($portableDir))
+    if ($items.Length -eq 0) { return $false }
+    if ($items.Length -ne 1 -or [IO.Path]::GetFileName($items[0]) -cne 'node.exe' -or ![IO.File]::Exists($portableNode)) { throw 'NODE_PORTABEL' }
+    return $true
+  }
   function Find-LocalNode {
     if ($env:NODE_OPTIONS -or $env:NODE_PATH) { throw 'KONFIG_NODE' }
+    if (Test-PortableNode) {
+      if ((Get-FileDigest $portableNode) -cne $nodeSha) { throw 'NODE_26_15_1_X64' }
+      return $portableNode
+    }
     $bins=@('C:\Program Files\nodejs\node.exe')
     if ($env:LOCALAPPDATA -match '^C:\\Users\\[^\\]+\\AppData\\Local$') {
       $bins+=($env:LOCALAPPDATA+'\Programs\nodejs\node.exe')
@@ -59,7 +72,7 @@ exit /b 0
     foreach ($bin in $bins) {
       if ([IO.File]::Exists($bin) -and (Get-FileDigest $bin) -ceq $nodeSha) { return $bin }
     }
-    throw 'NODE_26_14_0_X64'
+    throw 'NODE_26_15_1_X64'
   }
   function Show-LocalText([string]$Name) {
     Assert-LocalDirectory ([IO.Path]::GetDirectoryName($Name))
@@ -72,7 +85,7 @@ exit /b 0
     $window=[Diagnostics.Process]::Start($show)
     if ($window) { $window.Dispose() }
   }
-  $nodeSha='14c768f33959dd5678c37be4d8c31784f6821dedd3b7fe49831858d6d1345623'
+  $nodeSha='b1ace379282a421fdd144e7b4b6870bec23daba268f8919e3405b307d7c5500e'
   $utf=[Text.UTF8Encoding]::new($false,$true)
   # Checksums are built from the verified, independent application files.
   $pins=@{
@@ -106,6 +119,7 @@ exit /b 0
     $stamp=@()
     while ($null -ne $chain) { $stamp+=$chain.CreationTimeUtc.Ticks; $chain=$chain.Parent }
     if (($stamp -join '/') -cne $chainCode) { throw 'BERUBAH' }
+    if ($node -ceq $portableNode -and !(Test-PortableNode)) { throw 'NODE_BERUBAH' }
     if ((Get-FileDigest $node) -cne $nodeSha) { throw 'NODE_BERUBAH' }
     $queue=[Collections.Generic.Queue[string]]::new()
     $queue.Enqueue($work)
@@ -193,12 +207,14 @@ exit /b 0
     $base=[IO.Path]::GetDirectoryName($env:SSQA_FILE)
     $work=[IO.Path]::Combine($base,'aplikasi')
     $reports=[IO.Path]::Combine($base,'laporan')
+    $portableDir=[IO.Path]::Combine($base,'node-portabel')
+    $portableNode=[IO.Path]::Combine($portableDir,'node.exe')
     $userDir=[IO.Path]::Combine($work,'masukan\situs')
     Assert-LocalDirectory $work
     Assert-LocalDirectory $reports
     Assert-LocalDirectory $userDir
     Write-Host ''
-    Write-Host '  STATIC SITE QA AUDITOR     /     v0.1.0     /     LOKAL 058' -ForegroundColor Cyan
+    Write-Host '  STATIC SITE QA AUDITOR     /     v0.1.0 RC2     /     LOKAL 058' -ForegroundColor Cyan
     Write-Host ''
     Write-Host '  [1]  Buka folder untuk salinan situs'
     Write-Host '  [2]  Audit salinan situs'
@@ -268,9 +284,16 @@ exit /b 0
     $json=[IO.Path]::Combine($dest,'audit.json')
     $txt=[IO.Path]::Combine($dest,'ringkasan.txt')
     Write-FreshFile $json ($utf.GetBytes($cli.out))
-    $outText=$result.body
+    $tagRC2='PAKET RC2'
+    if ($site -ceq 'contoh') {
+      if ($cli.rc -eq 0 -and $result.files -eq 1 -and $result.findingsTotal -eq 0) { $tagRC2='CONTOH RC2 LULUS' }
+      else { $tagRC2='CONTOH RC2 PERIKSA' }
+    }
+    $tagRC2+=' | Node.js 26.15.1 x64'
+    $outText=$result.body+[Environment]::NewLine+$tagRC2+[Environment]::NewLine
     if ($warn -ceq 'YA') { $outText+=([Environment]::NewLine+'Node PERM0002 | Auditor memakai proses anak. Gunakan kode tepercaya.'+[Environment]::NewLine) }
     Write-FreshFile $txt ($utf.GetBytes($outText))
+    Write-Host $tagRC2 -ForegroundColor Cyan
     Write-Host ''
     Write-Host "  Audit selesai   |   $($result.files) berkas   |   $($result.findingsTotal) temuan" -ForegroundColor Green
     Write-Host "  Hasil ada di laporan\$leaf"
@@ -283,7 +306,8 @@ exit /b 0
     "STOP APLIKASI | tahap=$step | jenis=$why | baris=$($_.InvocationInfo.ScriptLineNumber)"
     if ($why -in @('KOSONG','TANPA_HTML')) { Write-Host '  Pilih 1 dan letakkan salinan situs berisi HTML di folder yang terbuka.' }
     elseif ($why -eq 'PERIKSA_BAHAN') { Write-Host '  Periksa isi salinan situs. Lihat PETUNJUK.txt untuk jenis masukan.' }
-    elseif ($why -eq 'NODE_26_14_0_X64') { Write-Host '  Versi atau lokasi Node berbeda dari kandidat ini.' }
+    elseif ($why -eq 'NODE_26_15_1_X64') { Write-Host '  RC2 memerlukan node.exe resmi 26.15.1 x64. Lihat PETUNJUK.txt, bagian NODE.JS.' }
+    elseif ($why -eq 'NODE_PORTABEL') { Write-Host '  Gunakan folder node-portabel yang kosong atau hanya berisi node.exe resmi.' }
     else { Write-Host '  Pertahankan berkas dan pengaturan Windows. Salin hanya baris STOP.' }
   }
 }
